@@ -385,7 +385,7 @@ def main():
                 # Prepare synteny plots
                 correspondence_dict = generate_busco_correspondence(results, busco_midpoints_unbinned, args.haplotype_number)
                 pseudoassembly_1_largest_contigs = get_largest_contigs_haplotype_1(busco_dict, contig_dict, results, args.number_of_contigs_to_plot)
-                output_figure_name = args.output_file_prefix + "_" + str(round(dup_thresh,1)) + "_syteny_plot.png"
+                output_figure_name = args.output_file_prefix + "_" + str(round(dup_thresh,1)) + "_syteny_plot"
                 plot_pseudoassemblies_side_by_side(contig_dict, correspondence_dict, pseudoassembly_1_largest_contigs, results, busco_dict, output_figure_name, colors)
         
         plot_binning_iterations(args.busco_file, total_number_of_buscos, args.haplotype_number, all_results, cutoffs, args.output_file_prefix)
@@ -394,7 +394,7 @@ def main():
         results = create_pseudoassemblies_greedily(contig_dict, busco_dict, total_number_of_buscos, args.haplotype_number, args.duplication_threshold)
         correspondence_dict = generate_busco_correspondence(results, busco_midpoints_unbinned, args.haplotype_number)
         pseudoassembly_1_largest_contigs = get_largest_contigs_haplotype_1(busco_dict, contig_dict, results, args.number_of_contigs_to_plot)
-        output_figure_name = args.output_file_prefix + "_" + str(args.duplication_threshold) + "_syteny_plot.png"
+        output_figure_name = args.output_file_prefix + "_" + str(args.duplication_threshold) + "_syteny_plot"
         plot_pseudoassemblies_side_by_side(contig_dict, correspondence_dict, pseudoassembly_1_largest_contigs, results, busco_dict, output_figure_name, colors)
         
         # Print results for each haplotype, including contigs
