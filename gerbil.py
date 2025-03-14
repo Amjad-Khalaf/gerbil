@@ -4,6 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.lines as mlines
 from matplotlib.ticker import ScalarFormatter
+from collections import defaultdict
 
 def index_assembly(index_file):
     """Use samtools fai file to generate index dictionary {contig_name: contig_length}"""
@@ -93,7 +94,7 @@ def create_pseudoassemblies_greedily(contig_dict, busco_dict, total_number_of_bu
         if not unassigned_contigs:
             break
     
-  return pseudoassemblies
+    return pseudoassemblies
 
 def extract_busco_midpoints(busco_file):
     """Extract BUSCO midpoints from the BUSCO full table file {busco_id: (contig, midpoint)}"""
@@ -160,6 +161,37 @@ def generate_busco_correspondence(pseudoassemblies, busco_midpoints_unbinned, ha
     filtered_busco_dict = {busco: data for busco, data in busco_correspondence.items() if len(data["hap1"]) <= 1}
 
     return filtered_busco_dict
+
+def compute_busco_sharing(busco_correspondence):
+    """
+    Compute how many BUSCOs are shared across different haplotype combinations.
+    """
+    sharing_counts = defaultdict(int)
+
+    for busco, haplotype_entries in busco_correspondence.items():
+        # Determine which haplotypes contain the BUSCO
+        present_in = tuple(sorted(hap for hap in haplotype_entries if haplotype_entries[hap]))
+        
+        # Count occurrences of each haplotype combination
+        sharing_counts[present_in] += 1
+
+    return sharing_counts
+
+def write_busco_sharing_table(sharing_counts, output_file):
+    """
+    Write a summary table showing how many BUSCOs are shared across haplotypes to a file.
+    """
+    with open(output_file, "w") as f:
+        f.write(f"{'Shared Between Haplotypes':<30} | {'Count':>5}\n")
+        f.write("-" * 40 + "\n")
+
+        for sharing_pattern, count in sorted(sharing_counts.items(), key=lambda x: -x[1]):
+            # Convert tuple of haplotypes into a readable string
+            if sharing_pattern:
+                pattern_str = ", ".join(sharing_pattern)
+            else:
+                pattern_str = "Unique (Not in any haplotype)"
+            f.write(f"{pattern_str:<30} | {count:>5}\n")
 
 def plot_pseudoassemblies_side_by_side(contig_dict, busco_correspondence, pseudoassembly_1_largest_contigs, pseudoassemblies, busco_dict, output_figure_name, color_list=None):
     """
@@ -375,15 +407,15 @@ def main():
                 f.write(f"Threshold: {dup_thresh:.1f}\n")
                 for hap in results:
                     f.write(f"Hap {hap['haplotype']}: {hap['single_copy_buscos']}% single, {hap['multiple_copy_buscos']}% duplicated, {len(hap['contigs'])} contigs\n")
-                    
-                    # Print the contigs or scaffolds in each haplotype assembly
                     f.write(f"Contigs in Hap {hap['haplotype']} assembly:\n")
                     for contig in hap['contigs']:
                         f.write(f"  {contig}\n")
                     f.write("\n")
                 
-                # Prepare synteny plots
+                # Prepare synteny plots and output hap gene sharing tables
                 correspondence_dict = generate_busco_correspondence(results, busco_midpoints_unbinned, args.haplotype_number)
+                sharing_counts = compute_busco_sharing(correspondence_dict)
+                write_busco_sharing_table(sharing_counts, (args.output_file_prefix +  "_" + str(round(dup_thresh,1)) + "_haplotype_gene_sharing_table.txt"))
                 pseudoassembly_1_largest_contigs = get_largest_contigs_haplotype_1(busco_dict, contig_dict, results, args.number_of_contigs_to_plot)
                 output_figure_name = args.output_file_prefix + "_" + str(round(dup_thresh,1)) + "_syteny_plot"
                 plot_pseudoassemblies_side_by_side(contig_dict, correspondence_dict, pseudoassembly_1_largest_contigs, results, busco_dict, output_figure_name, colors)
@@ -393,18 +425,20 @@ def main():
     else:
         results = create_pseudoassemblies_greedily(contig_dict, busco_dict, total_number_of_buscos, args.haplotype_number, args.duplication_threshold)
         correspondence_dict = generate_busco_correspondence(results, busco_midpoints_unbinned, args.haplotype_number)
+        sharing_counts = compute_busco_sharing(correspondence_dict)
+        write_busco_sharing_table(sharing_counts, (args.output_file_prefix +  "_" + str(round(float(args.duplication_threshold),1)) + "_haplotype_gene_sharing_table.txt"))
         pseudoassembly_1_largest_contigs = get_largest_contigs_haplotype_1(busco_dict, contig_dict, results, args.number_of_contigs_to_plot)
         output_figure_name = args.output_file_prefix + "_" + str(args.duplication_threshold) + "_syteny_plot"
         plot_pseudoassemblies_side_by_side(contig_dict, correspondence_dict, pseudoassembly_1_largest_contigs, results, busco_dict, output_figure_name, colors)
         
-        # Print results for each haplotype, including contigs
-        for hap in results:
-            print(f"Hap {hap['haplotype']}: {hap['single_copy_buscos']}% single, {hap['multiple_copy_buscos']}% duplicated, {len(hap['contigs'])} contigs")
-            
-            # Print the contigs or scaffolds in each haplotype assembly
-            print(f"Contigs in Hap {hap['haplotype']} assembly:")
-            for contig in hap['contigs']:
-                print(f"  {contig}")
+        with open(args.output_file_prefix + ".txt", "w") as f:
+            f.write(f"Threshold: {float(args.duplication_threshold):.1f}\n")
+            for hap in results:
+                f.write(f"Hap {hap['haplotype']}: {hap['single_copy_buscos']}% single, {hap['multiple_copy_buscos']}% duplicated, {len(hap['contigs'])} contigs\n")                    
+                f.write(f"Contigs in Hap {hap['haplotype']} assembly:\n")
+                for contig in hap['contigs']:
+                    f.write(f"  {contig}\n")
+                f.write("\n")
 
 if __name__ == "__main__":
     main()
