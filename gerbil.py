@@ -4,7 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.lines as mlines
 from matplotlib.ticker import ScalarFormatter
-from collections import defaultdict
+from collections import defaultdict, Counter
 
 def index_assembly(index_file):
     """Use samtools fai file to generate index dictionary {contig_name: contig_length}"""
@@ -160,7 +160,7 @@ def generate_busco_correspondence(pseudoassemblies, busco_midpoints_unbinned, ha
 
     filtered_busco_dict = {busco: data for busco, data in busco_correspondence.items() if len(data["hap1"]) <= 1}
 
-    return filtered_busco_dict
+    return busco_correspondence, filtered_busco_dict # Return unfiltered table for multi copy plotting too
 
 def compute_busco_sharing(busco_correspondence):
     """
@@ -300,7 +300,7 @@ def plot_pseudoassemblies_side_by_side(contig_dict, busco_correspondence, pseudo
     plt.tight_layout()
     plt.savefig(output_figure_name + ".png")
     plt.savefig(output_figure_name + ".svg")
-    plt.show()
+    plt.close(fig) 
 
 def plot_binning_iterations(busco_file, total_number_of_buscos, haplotype_number, all_results, cutoffs, output_file_prefix):
     haplotype_colors = ["#839b49ff", "#a98467ff", "#753a1c", "#c9c0a5"]
@@ -344,6 +344,72 @@ def plot_binning_iterations(busco_file, total_number_of_buscos, haplotype_number
     # Apply tight layout and save the plot
     plt.savefig(output_file_prefix + ".png")
     plt.savefig(output_file_prefix + ".svg")
+    plt.close(fig) 
+
+def plot_busco_sharing_by_sharing_count(busco_correspondence, haplotype_number, total_number_of_buscos, provided_colors, output_figure_name=None):
+    """
+    Generates a stacked bar plot where:
+      - The x-axis categories are based on the number of haplotypes that share a BUSCO 
+        (e.g., "Shared by 4 haplotypes", "Shared by 3 haplotypes", etc.).
+      - For each BUSCO, its total copy number (sum across haplotypes) is binned:
+          * If total copies <= haplotype_number, the group is that number (as a string).
+          * If total copies > haplotype_number, the group is labeled as f"{haplotype_number}+".
+      - Each x-axis category's bar is stacked by the counts of BUSCOs falling into each copy number group.
+    """
+    # X-axis categories: sharing count labels from haplotype_number down to 1.
+    x_categories = [f"{i} haplotypes" for i in range(haplotype_number, 0, -1)]
+    
+    # Initialize counter for each sharing category.
+    # For each BUSCO, we determine its sharing category and its total copy group.
+    group_counts = {cat: Counter() for cat in x_categories}
+    
+    for busco, hap_data in busco_correspondence.items():
+        # Count in how many haplotypes BUSCO appears.
+        sharing_count = sum(1 for entries in hap_data.values() if entries)
+        if sharing_count == 0:
+            continue
+        category = f"{sharing_count} haplotypes"
+        # Total copy number: sum of copies across all haplotypes.
+        total_copies = sum(len(entries) for entries in hap_data.values() if entries)
+        if total_copies <= haplotype_number:
+            copy_group = str(total_copies)
+        else:
+            copy_group = f"{haplotype_number}+"
+        group_counts[category][copy_group] += 1
+
+    ordered_copy_groups = [str(i) for i in range(1, haplotype_number+1)] + [f"{haplotype_number}+"]
+
+    data_matrix = []
+    for cat in x_categories:
+        row = [group_counts[cat].get(cg, 0) for cg in ordered_copy_groups]
+        data_matrix.append(row)
+    data_matrix = np.array(data_matrix)
+    
+    # Use only as many colors as needed.
+    colors = [provided_colors[i] for i in range(len(ordered_copy_groups))]
+    
+    # Create the stacked bar plot.
+    fig, ax = plt.subplots(figsize=(5.5, 6))
+    x = np.arange(len(x_categories))
+    bottom = np.zeros(len(x_categories))
+    
+    # Draw bars with no gap between segments; use width=0.8 for thinner bars.
+    for i, cg in enumerate(ordered_copy_groups):
+        segment = data_matrix[:, i]
+        ax.bar(x, segment, width=1, bottom=bottom, label=f"{cg}", color=colors[i], edgecolor="black")
+        bottom += segment
+    
+    ax.set_xticks(x)
+    ax.set_xticklabels(x_categories, rotation=45, ha="right", fontsize=12)
+    ax.set_xlabel("Shared by", fontsize=14)
+    ax.set_ylabel("Number of BUSCO Genes", fontsize=14)
+    ax.legend(title="Copy Number", bbox_to_anchor=(1.05, 1), loc="upper left", fontsize=12)
+    ax.set_ylim(0, int(total_number_of_buscos))
+    plt.tight_layout()
+    plt.savefig(output_figure_name + ".png")
+    plt.savefig(output_figure_name + ".svg")
+    plt.close(fig)
+
 
 def print_gerbil_tag():
     tag = """
@@ -383,7 +449,8 @@ def main():
     parser.add_argument("--hungry", action='store_true', help="Test multiple duplication thresholds (0.1 to 1.0)")
     parser.add_argument("--output_file_prefix", default="gerbil_pseudohaplotypes", help="Output file prefix (default: gerbil_pseudohaplotypes)")
     parser.add_argument("--number_of_contigs_to_plot", default="5", help="(optional) number of haplotype 1 contigs/scaffolds/chromosomes to plot in synteny plots")
-    parser.add_argument("--synteny_plot_colours", default="#5A9C39,#FFBDBD,#833100,#645AA4,#D5AC4A,#5A8BCD,#EE8329,#084152,#FFD510,#E64110", help="(optional) comma separated list of # colours to use in synteny plot; if you choose to plot more than 5 contigs, please provide your own list of the correct length")
+    parser.add_argument("--synteny_plot_colours", default="#5A9C39,#FFBDBD,#833100,#645AA4,#D5AC4A,#5A8BCD,#EE8329,#084152,#FFD510,#E64110", help="(optional) comma separated list of # colours to use in synteny plot; if you choose to plot more than 10 contigs, please provide your own list of the correct length")
+    parser.add_argument("--copy_number_histogram_colours", default="#ad92f7,#fc9c92,#87b0e0,#F4E3C7,#A8E6CF", help="(optional) comma separated list of # colours to use in copy number histogram; if you're working with more than 4 bins, please provide your own list of the correct length")
     args = parser.parse_args()
 
     if args.duplication_threshold is None and not args.hungry:
@@ -399,6 +466,11 @@ def main():
         for color in args.synteny_plot_colours.split(","):
             colors.append(color)
     
+    if args.copy_number_histogram_colours:
+        histogram_colors = []
+        for color in args.copy_number_histogram_colours.split(","):
+            histogram_colors.append(color)
+    
     if args.hungry:
         cutoffs = np.arange(0.1, 1.1, 0.1)  
         all_results = {dup_thresh: create_pseudoassemblies_greedily(contig_dict, busco_dict, total_number_of_buscos, args.haplotype_number, dup_thresh) for dup_thresh in cutoffs}
@@ -413,23 +485,27 @@ def main():
                     f.write("\n")
                 
                 # Prepare synteny plots and output hap gene sharing tables
-                correspondence_dict = generate_busco_correspondence(results, busco_midpoints_unbinned, args.haplotype_number)
+                unfiltered_correspondece_dict, correspondence_dict = generate_busco_correspondence(results, busco_midpoints_unbinned, args.haplotype_number)
                 sharing_counts = compute_busco_sharing(correspondence_dict)
                 write_busco_sharing_table(sharing_counts, (args.output_file_prefix +  "_" + str(round(dup_thresh,1)) + "_haplotype_gene_sharing_table.txt"))
                 pseudoassembly_1_largest_contigs = get_largest_contigs_haplotype_1(busco_dict, contig_dict, results, args.number_of_contigs_to_plot)
                 output_figure_name = args.output_file_prefix + "_" + str(round(dup_thresh,1)) + "_syteny_plot"
                 plot_pseudoassemblies_side_by_side(contig_dict, correspondence_dict, pseudoassembly_1_largest_contigs, results, busco_dict, output_figure_name, colors)
+                output_figure_name = args.output_file_prefix + "_" + str(round(dup_thresh,1)) + "_busco_copy_number_histogram"
+                plot_busco_sharing_by_sharing_count(unfiltered_correspondece_dict, args.haplotype_number, total_number_of_buscos, histogram_colors, output_figure_name)
         
         plot_binning_iterations(args.busco_file, total_number_of_buscos, args.haplotype_number, all_results, cutoffs, args.output_file_prefix)
 
     else:
         results = create_pseudoassemblies_greedily(contig_dict, busco_dict, total_number_of_buscos, args.haplotype_number, args.duplication_threshold)
-        correspondence_dict = generate_busco_correspondence(results, busco_midpoints_unbinned, args.haplotype_number)
+        unfiltered_correspondece_dict, correspondence_dict = generate_busco_correspondence(results, busco_midpoints_unbinned, args.haplotype_number)
         sharing_counts = compute_busco_sharing(correspondence_dict)
         write_busco_sharing_table(sharing_counts, (args.output_file_prefix +  "_" + str(round(float(args.duplication_threshold),1)) + "_haplotype_gene_sharing_table.txt"))
         pseudoassembly_1_largest_contigs = get_largest_contigs_haplotype_1(busco_dict, contig_dict, results, args.number_of_contigs_to_plot)
         output_figure_name = args.output_file_prefix + "_" + str(args.duplication_threshold) + "_syteny_plot"
         plot_pseudoassemblies_side_by_side(contig_dict, correspondence_dict, pseudoassembly_1_largest_contigs, results, busco_dict, output_figure_name, colors)
+        output_figure_name = args.output_file_prefix + "_" + str(args.duplication_threshold) + "_busco_copy_number_histogram"
+        plot_busco_sharing_by_sharing_count(unfiltered_correspondece_dict, args.haplotype_number, total_number_of_buscos, histogram_colors, output_figure_name)
         
         with open(args.output_file_prefix + ".txt", "w") as f:
             f.write(f"Threshold: {float(args.duplication_threshold):.1f}\n")
@@ -439,6 +515,7 @@ def main():
                 for contig in hap['contigs']:
                     f.write(f"  {contig}\n")
                 f.write("\n")
+
 
 if __name__ == "__main__":
     main()
