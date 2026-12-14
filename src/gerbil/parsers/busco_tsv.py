@@ -3,7 +3,7 @@ from pathlib import Path
 from gerbil.contig import Contig
 
 
-def _parse_tsv_line(line: str, contig_dict: dict[str, Contig]) -> None:
+def _parse_tsv_line(line: str, contig_dict: dict[str, Contig]) -> str:
     """Append BUSCO information from a single tsv line to Contig object"""
 
     fields = line.rstrip("\n").split("\t")
@@ -20,11 +20,13 @@ def _parse_tsv_line(line: str, contig_dict: dict[str, Contig]) -> None:
         )
     else:
         contig_dict[contig].busco_list.append(busco)
+        return busco
 
 
-def parse_busco_tsv(path: str | Path, contig_dict: dict[str, Contig]) -> None:
+def parse_busco_tsv(path: str | Path, contig_dict: dict[str, Contig]) -> int:
     """parse busco tsv file to return dictionary of contigs"""
 
+    all_buscos = []  # list to keep track of the maximum busco number possible
     with open(path, encoding="utf-8") as file:
         for i, line in enumerate(file):
             if not line.strip():
@@ -35,6 +37,8 @@ def parse_busco_tsv(path: str | Path, contig_dict: dict[str, Contig]) -> None:
                 continue
 
             try:
-                _parse_tsv_line(line, contig_dict)
+                busco = _parse_tsv_line(line, contig_dict)
+                all_buscos.append(busco)
             except ValueError as exc:
                 raise ValueError(f"{path}: line {i + 1}: {exc}") from exc
+    return len(set(all_buscos))

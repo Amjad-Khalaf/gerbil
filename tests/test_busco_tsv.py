@@ -68,3 +68,19 @@ def test_missing_contig(tmp_path, example_contig_dict):
         match="This contig potato.1 was not in your fai file, something is wrong...",
     ):
         parse_busco_tsv(path, example_contig_dict)
+
+
+def test_inference_of_maximum_busco_number():
+    """Check if maximum busco number is calculated correctly, and ensure the rest looks okay."""
+
+    example_contig_dict = parse_fai(FIXTURE_DIR / "ilAceEphe1.fai")
+    maximum_busco_number = parse_busco_tsv(
+        FIXTURE_DIR / "ilAceEphe1.tsv", example_contig_dict
+    )
+
+    assert maximum_busco_number == 493
+    contig = example_contig_dict["CFRKOI010000001.1"]
+    assert contig.name == "CFRKOI010000001.1"
+    assert contig.length == 987113
+    assert len(contig.busco_list) == 55
+    assert "6718at6029" in contig.busco_list
