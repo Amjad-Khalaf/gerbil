@@ -1,0 +1,70 @@
+from pathlib import Path
+
+import pytest
+
+from gerbil.contig import Contig
+from gerbil.parsers.busco_tsv import parse_busco_tsv
+from gerbil.parsers.fai import parse_fai
+
+FIXTURE_DIR = Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture
+def example_contig_dict():
+    example_contig_dict: dict[str, Contig] = parse_fai(FIXTURE_DIR / "ilAceEphe1.fai")
+    parse_busco_tsv(FIXTURE_DIR / "ilAceEphe1.tsv", example_contig_dict)
+    return example_contig_dict
+
+
+def test_correct_tsv_parsing(example_contig_dict):
+    """Test if parsing (and growing dict) is successful under correct/expected input"""
+
+    contig = example_contig_dict["CFRKOI010000001.1"]
+    assert contig.name == "CFRKOI010000001.1"
+    assert contig.length == 987113
+    assert len(contig.busco_list) == 55
+    assert "6718at6029" in contig.busco_list
+
+
+def test_empty_tsv_file(tmp_path):
+    """Test if an empty TSV file passes correctly (this error is caught by validate.py)"""
+
+    path = tmp_path / "empty.tsv"
+    path.write_text("")
+
+    contigs = {
+        "contig1": Contig("contig1", 200, []),
+        "contig2": Contig("contig2", 200, []),
+    }
+
+    contigs_after_busco = contigs.copy()
+    parse_busco_tsv(path, contigs_after_busco)
+
+    assert contigs_after_busco == contigs
+
+
+def test_tsv_missing_columns(tmp_path, example_contig_dict):
+    """Test if TSV file with a missing column is rejected correctly"""
+
+    path = tmp_path / "bad.tsv"
+    path.write_text(
+        "10362at6029\tDuplicated\tCFRKOI010000017.1\t731267\t734918\t+\t442.7\t816\thttps://v12-2.orthodb.org/?query=10362at6029\tSIN3\n10362at6029\tDuplicated\tCFRKOI010000019.1\t"
+    )
+
+    with pytest.raises(ValueError, match="line 2"):
+        parse_busco_tsv(path, example_contig_dict)
+
+
+def test_missing_contig(tmp_path, example_contig_dict):
+    """Test if TSV file with an unknown contig is rejected correctly"""
+
+    path = tmp_path / "unknown.tsv"
+    path.write_text(
+        "10362at6029\tDuplicated\tpotato.1\t731267\t734918\t+\t442.7\t816\thttps://v12-2.orthodb.org/?query=10362at6029\tSIN3\n"
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="This contig potato.1 was not in your fai file, something is wrong...",
+    ):
+        parse_busco_tsv(path, example_contig_dict)

@@ -1,7 +1,7 @@
 import pytest
 
 from gerbil.contig import Contig
-from gerbil.validate import remove_buscoless_contigs, sort_contigs
+from gerbil.validate import convert_dict_to_list, remove_buscoless_contigs, sort_contigs
 
 
 @pytest.fixture
@@ -58,3 +58,20 @@ def test_all_buscoless_contigs():
 
     with pytest.raises(ValueError, match="None of your contigs have buscos?"):
         remove_buscoless_contigs(contigs)
+
+
+def test_list_conversion():
+    """Check if converstion from contig dict to contig list is correct"""
+    contig_list = [
+        Contig("contig4", 1000, []),
+        Contig("contig2", 600, []),
+        Contig("contig1", 200, []),
+    ]
+
+    contig_dict = {
+        "contig4": Contig("contig4", 1000, []),
+        "contig2": Contig("contig2", 600, []),
+        "contig1": Contig("contig1", 200, []),
+    }
+
+    assert convert_dict_to_list(contig_dict) == contig_list

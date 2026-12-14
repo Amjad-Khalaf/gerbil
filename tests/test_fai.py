@@ -15,9 +15,9 @@ def example_fai():
 def test_correct_fai_parsing(example_fai):
     """Test if parsing is successful under correct/expected input"""
 
-    assert len(example_fai) == 47
+    assert len(example_fai.keys()) == 47
 
-    example_contig = example_fai[4]
+    example_contig = example_fai["CFRKOI010000005.1"]
     assert example_contig.name == "CFRKOI010000005.1"
     assert example_contig.length == 884431
     assert example_contig.busco_list == []
@@ -32,15 +32,15 @@ def test_fai_blank_lines(tmp_path):
     )
 
     contigs = parse_fai(path)
-    assert len(contigs) == 2
+    assert len(contigs.keys()) == 2
 
-    assert contigs[0].name == "CFRKOI010000003.1"
-    assert contigs[0].length == 947223
-    assert contigs[0].busco_list == []
+    assert contigs["CFRKOI010000003.1"].name == "CFRKOI010000003.1"
+    assert contigs["CFRKOI010000003.1"].length == 947223
+    assert contigs["CFRKOI010000003.1"].busco_list == []
 
-    assert contigs[1].name == "CFRKOI010000004.1"
-    assert contigs[1].length == 1452722
-    assert contigs[1].busco_list == []
+    assert contigs["CFRKOI010000004.1"].name == "CFRKOI010000004.1"
+    assert contigs["CFRKOI010000004.1"].length == 1452722
+    assert contigs["CFRKOI010000004.1"].busco_list == []
 
 
 def test_fai_empty_file(tmp_path):
