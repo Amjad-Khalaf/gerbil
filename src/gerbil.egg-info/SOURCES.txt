@@ -1,0 +1,10 @@
+LICENSE
+README.md
+pyproject.toml
+src/gerbil/contig.py
+src/gerbil.egg-info/PKG-INFO
+src/gerbil.egg-info/SOURCES.txt
+src/gerbil.egg-info/dependency_links.txt
+src/gerbil.egg-info/requires.txt
+src/gerbil.egg-info/top_level.txt
+tests/test_contig.py

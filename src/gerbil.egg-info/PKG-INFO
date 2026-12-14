@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: gerbil
+Version: 2.0.0
+Summary: Binning a genome into haplotypes based on BUSCO genes
+License-Expression: MIT
+Requires-Python: >3.10
+License-File: LICENSE
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: ruff; extra == "dev"
+Dynamic: license-file
