@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 
-@dataclass(frozen=True)
+@dataclass
 class Contig:
     """Represents a contig in the assembly"""
 
@@ -16,9 +16,5 @@ class Contig:
             raise TypeError("Contig length must be an int.")
         if self.length <= 0:
             raise ValueError("Contig length cannot be 0 or a negative value.")
-        if len(self.busco_list) == 0:
-            raise ValueError(
-                "BUSCO list length cannot be 0, this should have been filtered out at an earlier step."
-            )
         if not isinstance(self.busco_list, list):
             raise TypeError("BUSCO list needs to be a list of strings.")

@@ -37,18 +37,23 @@ def test_invalid_contig_length_types(length):
         Contig("contig_1", length, ["busco1", "busco2", "busco3"])
 
 
-def test_empty_busco_list():
-    """Test if empty busco lists are correctly rejected"""
-
-    with pytest.raises(
-        ValueError,
-        match="BUSCO list length cannot be 0, this should have been filtered out at an earlier step",
-    ):
-        Contig("contig_1", 200, [])
-
-
 def test_invalid_busco_list():
     """Test if invalid busco lists are correctly rejected"""
 
     with pytest.raises(TypeError, match="BUSCO list needs to be a list of strings"):
         Contig("contig_1", 200, "busco1")
+
+
+def test_empty_busco_list():
+    """Test that empty busco lists are accepted, this will allow parsing fai file before tsv"""
+
+    contig = Contig("contig_1", 200, [])
+    assert contig.busco_list == []
+
+
+def test_appending_buscos_to_contig():
+    """Test if busco lists can be grown after creation"""
+
+    contig = Contig("contig_1", 200, ["busco1"])
+    contig.busco_list.append("busco2")
+    assert contig.busco_list == ["busco1", "busco2"]
