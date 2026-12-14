@@ -33,12 +33,12 @@ def test_correct_pseudohaplotype_generation(
 
     example_busco_list = []
     for contig in example_contig_list:
-        example_busco_list = example_busco_list + contig.busco_list
+        example_busco_list = example_busco_list + list(set(contig.busco_list))
 
     assert pseudohaplotype.contig_list == example_contig_list
 
     pseudohaplotype.populate_busco_list()
-    assert pseudohaplotype.busco_list == example_busco_list
+    assert sorted(pseudohaplotype.busco_list) == sorted(example_busco_list)
 
 
 def test_score_simulation():
@@ -69,8 +69,8 @@ def test_first_score_simulation():
     )
 
     new_contig = Contig("contig2", 800, ["b6", "b7", "b8", "b9", "b5", "b5"])
-    expected_single_copy_score = 0.4
-    expected_multi_copy_score = 0.1
+    expected_single_copy_score = 0.5
+    expected_multi_copy_score = 0.0
 
     single_copy_score, multi_copy_score = pseudohaplotype.simulate_scores(new_contig)
 
@@ -110,7 +110,9 @@ def test_updating_contig_list_and_busco_list():
     ]
 
     pseudohaplotype.populate_busco_list()
-    assert pseudohaplotype.busco_list == ["b1", "b2", "b3", "b4", "b5", "b90"]
+    assert sorted(pseudohaplotype.busco_list) == sorted(
+        ["b1", "b2", "b3", "b4", "b5", "b90"]
+    )
 
 
 @pytest.mark.parametrize("number", [0, -1, -100])

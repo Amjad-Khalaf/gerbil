@@ -28,8 +28,9 @@ class Pseudohaplotype:
 
     def populate_busco_list(self):
         """Populate busco list from the existing contig list in the pseudohaplotype"""
+        self.busco_list.clear()
         for contig in self.contig_list:
-            for busco in contig.busco_list:
+            for busco in set(contig.busco_list):
                 self.busco_list.append(busco)
 
     def simulate_scores(self, contig: Contig) -> tuple[float, float]:
@@ -37,7 +38,7 @@ class Pseudohaplotype:
         This function will return the scores IF the proposed contig 'contig' were to be
         added to the pseudohaplotype.
         """
-        updated_busco_list = self.busco_list + contig.busco_list
+        updated_busco_list = self.busco_list + list(set(contig.busco_list))
 
         counts = Counter(updated_busco_list)
         single_copy_count = 0
