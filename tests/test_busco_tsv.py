@@ -88,7 +88,7 @@ def test_inference_of_maximum_busco_number():
 
 def test_busco_midpoint_inference():
     """check that a busco midpoint dict is returned correctly"""
-    
+
     example_contig_dict = parse_fai(FIXTURE_DIR / "ilAceEphe1.fai")
     _, busco_midpoints = parse_busco_tsv(
         FIXTURE_DIR / "ilAceEphe1.tsv", example_contig_dict
