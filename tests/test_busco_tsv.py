@@ -12,7 +12,7 @@ FIXTURE_DIR = Path(__file__).parent / "fixtures"
 @pytest.fixture
 def example_contig_dict():
     example_contig_dict: dict[str, Contig] = parse_fai(FIXTURE_DIR / "ilAceEphe1.fai")
-    parse_busco_tsv(FIXTURE_DIR / "ilAceEphe1.tsv", example_contig_dict)
+    _, _ = parse_busco_tsv(FIXTURE_DIR / "ilAceEphe1.tsv", example_contig_dict)
     return example_contig_dict
 
 
@@ -74,7 +74,7 @@ def test_inference_of_maximum_busco_number():
     """Check if maximum busco number is calculated correctly, and ensure the rest looks okay."""
 
     example_contig_dict = parse_fai(FIXTURE_DIR / "ilAceEphe1.fai")
-    maximum_busco_number = parse_busco_tsv(
+    maximum_busco_number, _ = parse_busco_tsv(
         FIXTURE_DIR / "ilAceEphe1.tsv", example_contig_dict
     )
 
@@ -84,3 +84,19 @@ def test_inference_of_maximum_busco_number():
     assert contig.length == 987113
     assert len(contig.busco_list) == 55
     assert "6718at6029" in contig.busco_list
+
+
+def test_busco_midpoint_inference():
+    """check that a busco midpoint dict is returned correctly"""
+    
+    example_contig_dict = parse_fai(FIXTURE_DIR / "ilAceEphe1.fai")
+    _, busco_midpoints = parse_busco_tsv(
+        FIXTURE_DIR / "ilAceEphe1.tsv", example_contig_dict
+    )
+
+    assert isinstance(busco_midpoints, dict)
+    assert len(busco_midpoints["1795at6029"]) == 4
+    assert isinstance(busco_midpoints["1795at6029"][0][0], str)
+    assert busco_midpoints["1795at6029"][0][0] == "CFRKOI010000015.1"
+    assert busco_midpoints["1795at6029"][0][1] == pytest.approx(129413.0)
+    assert isinstance(busco_midpoints["1795at6029"][0][1], float)
