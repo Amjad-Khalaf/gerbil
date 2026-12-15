@@ -7,7 +7,7 @@ def bin_greedily(
     ploidy: int,
     duplication_threshold: float,
     theoretical_busco_maximum: int,
-) -> list[Pseudohaplotype]:
+) -> tuple[list[Pseudohaplotype], list[Contig]]:
     """
     Greedy algorithm to bin contigs into pseudohaplotypes while ensuring duplication thresholds aren't exceeded.
     Supplied contig list will be pre-sorted (through validate.py)
@@ -38,7 +38,7 @@ def bin_greedily(
             )
 
             # append if adding contig does not exceed mandated duplication threshold
-            if multi_copy_score < duplication_threshold:
+            if multi_copy_score <= duplication_threshold:
                 pseudohaplotype.contig_list.append(contig)
                 pseudohaplotype.populate_busco_list()
                 pseudohaplotype.single_copy_score = single_copy_score
@@ -47,4 +47,4 @@ def bin_greedily(
 
         pseudohaplotype_list.append(pseudohaplotype)
 
-    return pseudohaplotype_list
+    return pseudohaplotype_list, unassigned_contigs
