@@ -27,6 +27,7 @@ def bin_greedily(
             theoretical_busco_maximum=theoretical_busco_maximum,
         )
         pseudohaplotype.populate_busco_list()
+        pseudohaplotype.single_copy_score = len(pseudohaplotype.busco_list)/theoretical_busco_maximum
 
         # remove the first contig from the "unassigned" list
         unassigned_contigs.remove(unassigned_contigs[0])
