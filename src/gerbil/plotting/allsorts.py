@@ -12,7 +12,7 @@ def plot_allsorts(
     pseudohaplotypes: list[Pseudohaplotype],
     busco_correspondence: dict[str, dict[str, list[tuple]]],
     output_figure_name: str | Path,
-    color_list=None,
+    colour_list=None,
 ):
 
     if not pseudohaplotypes:
@@ -32,8 +32,8 @@ def plot_allsorts(
 
     # Use provided colors or default colours
     colors = (
-        color_list
-        if color_list is not None
+        colour_list
+        if colour_list is not None
         else [
             "#5A9C39",
             "#FFBDBD",
