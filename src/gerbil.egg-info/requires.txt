@@ -2,3 +2,4 @@
 [dev]
 pytest
 ruff
+matplotlib

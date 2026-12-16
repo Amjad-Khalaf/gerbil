@@ -41,14 +41,14 @@ def generate_busco_correspondence(
 
         # Add entries for all haplotypes
         for hap_num in range(len(pseudohaplotypes)):
-            hap_key = f"hap{hap_num + 1}"
+            hap_key = f"hap_{hap_num + 1}"
             entry[hap_key] = haplotype_midpoints[hap_num].get(busco, [])
         busco_correspondence[busco] = entry
 
     filtered_busco_dict = {
         busco: data
         for busco, data in busco_correspondence.items()
-        if len(data["hap1"]) == 1
+        if len(data["hap_1"]) <= 1
     }
 
     return busco_correspondence, filtered_busco_dict

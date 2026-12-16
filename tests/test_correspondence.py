@@ -48,6 +48,7 @@ def example_busco_midpoints():
         "b6": [("chr2A", 600), ("chr2B", 600), ("chr2C", 600), ("chr2D", 600)],
         "b7": [("chr2A", 700), ("chr2B", 700), ("chr2C", 700), ("chr2D", 700)],
         "b8": [("chr2A", 800), ("chr2B", 800), ("chr2C", 800), ("chr2D", 800)],
+        "b9": [("chr2B", 1000), ("chr2C", 1000), ("chr2D", 1000)],
     }
 
 
@@ -55,52 +56,58 @@ def example_busco_midpoints():
 def expected_correspondence():
     return {
         "b1": {
-            "hap1": [("chr1A", 100), ("chr1A", 150)],
-            "hap2": [("chr1B", 100)],
-            "hap3": [("chr1C", 100)],
-            "hap4": [("chr1D", 100)],
+            "hap_1": [("chr1A", 100), ("chr1A", 150)],
+            "hap_2": [("chr1B", 100)],
+            "hap_3": [("chr1C", 100)],
+            "hap_4": [("chr1D", 100)],
         },
         "b2": {
-            "hap1": [("chr1A", 200)],
-            "hap2": [("chr1B", 200)],
-            "hap3": [("chr1C", 200)],
-            "hap4": [("chr1D", 200)],
+            "hap_1": [("chr1A", 200)],
+            "hap_2": [("chr1B", 200)],
+            "hap_3": [("chr1C", 200)],
+            "hap_4": [("chr1D", 200)],
         },
         "b3": {
-            "hap1": [("chr1A", 300)],
-            "hap2": [("chr1B", 300)],
-            "hap3": [("chr1C", 300)],
-            "hap4": [("chr1D", 300)],
+            "hap_1": [("chr1A", 300)],
+            "hap_2": [("chr1B", 300)],
+            "hap_3": [("chr1C", 300)],
+            "hap_4": [("chr1D", 300)],
         },
         "b4": {
-            "hap1": [("chr1A", 400)],
-            "hap2": [("chr1B", 400)],
-            "hap3": [("chr1C", 400)],
-            "hap4": [("chr1D", 400)],
+            "hap_1": [("chr1A", 400)],
+            "hap_2": [("chr1B", 400)],
+            "hap_3": [("chr1C", 400)],
+            "hap_4": [("chr1D", 400)],
         },
         "b5": {
-            "hap1": [("chr2A", 500)],
-            "hap2": [("chr2B", 500)],
-            "hap3": [("chr2C", 500)],
-            "hap4": [("chr2D", 500)],
+            "hap_1": [("chr2A", 500)],
+            "hap_2": [("chr2B", 500)],
+            "hap_3": [("chr2C", 500)],
+            "hap_4": [("chr2D", 500)],
         },
         "b6": {
-            "hap1": [("chr2A", 600)],
-            "hap2": [("chr2B", 600)],
-            "hap3": [("chr2C", 600)],
-            "hap4": [("chr2D", 600)],
+            "hap_1": [("chr2A", 600)],
+            "hap_2": [("chr2B", 600)],
+            "hap_3": [("chr2C", 600)],
+            "hap_4": [("chr2D", 600)],
         },
         "b7": {
-            "hap1": [("chr2A", 700)],
-            "hap2": [("chr2B", 700)],
-            "hap3": [("chr2C", 700)],
-            "hap4": [("chr2D", 700)],
+            "hap_1": [("chr2A", 700)],
+            "hap_2": [("chr2B", 700)],
+            "hap_3": [("chr2C", 700)],
+            "hap_4": [("chr2D", 700)],
         },
         "b8": {
-            "hap1": [("chr2A", 800)],
-            "hap2": [("chr2B", 800)],
-            "hap3": [("chr2C", 800)],
-            "hap4": [("chr2D", 800)],
+            "hap_1": [("chr2A", 800)],
+            "hap_2": [("chr2B", 800)],
+            "hap_3": [("chr2C", 800)],
+            "hap_4": [("chr2D", 800)],
+        },
+        "b9": {
+            "hap_1": [],
+            "hap_2": [("chr2B", 1000)],
+            "hap_3": [("chr2C", 1000)],
+            "hap_4": [("chr2D", 1000)],
         },
     }
 
@@ -109,46 +116,52 @@ def expected_correspondence():
 def filtered_expected_correspondence():
     return {
         "b2": {
-            "hap1": [("chr1A", 200)],
-            "hap2": [("chr1B", 200)],
-            "hap3": [("chr1C", 200)],
-            "hap4": [("chr1D", 200)],
+            "hap_1": [("chr1A", 200)],
+            "hap_2": [("chr1B", 200)],
+            "hap_3": [("chr1C", 200)],
+            "hap_4": [("chr1D", 200)],
         },
         "b3": {
-            "hap1": [("chr1A", 300)],
-            "hap2": [("chr1B", 300)],
-            "hap3": [("chr1C", 300)],
-            "hap4": [("chr1D", 300)],
+            "hap_1": [("chr1A", 300)],
+            "hap_2": [("chr1B", 300)],
+            "hap_3": [("chr1C", 300)],
+            "hap_4": [("chr1D", 300)],
         },
         "b4": {
-            "hap1": [("chr1A", 400)],
-            "hap2": [("chr1B", 400)],
-            "hap3": [("chr1C", 400)],
-            "hap4": [("chr1D", 400)],
+            "hap_1": [("chr1A", 400)],
+            "hap_2": [("chr1B", 400)],
+            "hap_3": [("chr1C", 400)],
+            "hap_4": [("chr1D", 400)],
         },
         "b5": {
-            "hap1": [("chr2A", 500)],
-            "hap2": [("chr2B", 500)],
-            "hap3": [("chr2C", 500)],
-            "hap4": [("chr2D", 500)],
+            "hap_1": [("chr2A", 500)],
+            "hap_2": [("chr2B", 500)],
+            "hap_3": [("chr2C", 500)],
+            "hap_4": [("chr2D", 500)],
         },
         "b6": {
-            "hap1": [("chr2A", 600)],
-            "hap2": [("chr2B", 600)],
-            "hap3": [("chr2C", 600)],
-            "hap4": [("chr2D", 600)],
+            "hap_1": [("chr2A", 600)],
+            "hap_2": [("chr2B", 600)],
+            "hap_3": [("chr2C", 600)],
+            "hap_4": [("chr2D", 600)],
         },
         "b7": {
-            "hap1": [("chr2A", 700)],
-            "hap2": [("chr2B", 700)],
-            "hap3": [("chr2C", 700)],
-            "hap4": [("chr2D", 700)],
+            "hap_1": [("chr2A", 700)],
+            "hap_2": [("chr2B", 700)],
+            "hap_3": [("chr2C", 700)],
+            "hap_4": [("chr2D", 700)],
         },
         "b8": {
-            "hap1": [("chr2A", 800)],
-            "hap2": [("chr2B", 800)],
-            "hap3": [("chr2C", 800)],
-            "hap4": [("chr2D", 800)],
+            "hap_1": [("chr2A", 800)],
+            "hap_2": [("chr2B", 800)],
+            "hap_3": [("chr2C", 800)],
+            "hap_4": [("chr2D", 800)],
+        },
+        "b9": {
+            "hap_1": [],
+            "hap_2": [("chr2B", 1000)],
+            "hap_3": [("chr2C", 1000)],
+            "hap_4": [("chr2D", 1000)],
         },
     }
 
@@ -156,6 +169,7 @@ def filtered_expected_correspondence():
 def test_correspondence_function(
     example_pseudohaplotypes, example_busco_midpoints, expected_correspondence
 ):
+    """Check if the expected correspondence dict is generated correctly"""
     busco_correspondence, _ = generate_busco_correspondence(
         example_pseudohaplotypes, example_busco_midpoints
     )
@@ -165,6 +179,8 @@ def test_correspondence_function(
 def test_filtering_correspondence_function(
     example_pseudohaplotypes, example_busco_midpoints, filtered_expected_correspondence
 ):
+    """Check if the both multi-copy hap_1 buscos are filtered out, and whether hap_1 absentees are retained correctly"""
+
     _, filtered_busco_correspondence = generate_busco_correspondence(
         example_pseudohaplotypes, example_busco_midpoints
     )

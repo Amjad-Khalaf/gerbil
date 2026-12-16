@@ -1,106 +1,101 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
 from matplotlib.ticker import ScalarFormatter
 
-
-def get_largest_contigs_haplotype_1(
-    busco_dict, contig_dict, pseudoassemblies, number_of_contigs
-):
-    prebinning_contigs = set(busco_dict.keys())
-    sorted_contigs = sorted(
-        prebinning_contigs, key=lambda c: contig_dict[c], reverse=True
-    )
-    pseudoassembly_1_largest_contigs = []
-    for (
-        contig
-    ) in sorted_contigs:  # Iterate through unbinned contigs from largest to smallest
-        if contig in pseudoassemblies[0]["contigs"] and len(
-            pseudoassembly_1_largest_contigs
-        ) < int(
-            number_of_contigs
-        ):  # Append contig to list of pseudoasm 1's largest contigs
-            pseudoassembly_1_largest_contigs.append(contig)
-    return pseudoassembly_1_largest_contigs
+from gerbil.pseudohaplotype import Pseudohaplotype
 
 
-def plot_pseudoassemblies_side_by_side(
-    contig_dict,
-    busco_correspondence,
-    pseudoassembly_1_largest_contigs,
-    pseudoassemblies,
-    busco_dict,
-    output_figure_name,
+def plot_allsorts(
+    pseudohaplotypes: list[Pseudohaplotype],
+    busco_correspondence: dict[str, dict[str, list[tuple]]],
+    output_figure_name: str | Path,
     color_list=None,
 ):
-    """
-    Create one subplot per pseudoassembly (haplotype) arranged side by side.
-    Each subplot shows contigs, and BUSCO midpoints are drawn as vertical lines.
 
-    The figure includes a single legend explaining:
-    - Multicolored lines for "Genes coloured by their position in Haplotype 1".
-    - Dashed black lines for "Genes unique to Haplotype 1".
-    - Solid black lines for "Genes absent from Haplotype 1".
-    - Solid grey lines for "Genes present in Haplotype 1, but not in its plotted contigs".
-    """
-    n_hap = len(pseudoassemblies)
+    if not pseudohaplotypes:
+        raise ValueError("At least one pseudohaplotype is required...")
+
+    # set up layout (one row with a subplot per pseudohaplotype)
+    number_of_pseudohaplotypes = len(pseudohaplotypes)
     fig, axes = plt.subplots(
-        1, n_hap, figsize=(6 * n_hap, 5), sharex=True, sharey=False
+        1,
+        number_of_pseudohaplotypes,
+        figsize=(5 * number_of_pseudohaplotypes, 5),
+        sharex=True,
+        sharey=True,
     )
-    if n_hap == 1:
+    if number_of_pseudohaplotypes == 1:
         axes = [axes]
 
-    # Use provided colors or default colors.
-    colors = color_list if color_list is not None else plt.cm.tab10.colors
+    # Use provided colors or default colours
+    colors = (
+        color_list
+        if color_list is not None
+        else [
+            "#5A9C39",
+            "#FFBDBD",
+            "#833100",
+            "#645AA4",
+            "#D5AC4A",
+            "#5A8BCD",
+            "#EE8329",
+            "#084152",
+            "#FFD510",
+            "#E64110",
+        ]
+    )
     busco_to_color = {}
 
-    # Assign colors based on BUSCOs from the largest hap1 contigs.
-    for i, contig in enumerate(pseudoassembly_1_largest_contigs):
-        for busco in busco_dict.get(contig, []):
+    # Extract the largest 10 contigs from pseudohaplotype 1, and assign each of their BUSCOs to a colour
+    pseudohaplotype_1_largest_contigs = pseudohaplotypes[0].contig_list[
+        :10
+    ]  # the contig list is already sorted by default...
+    for i, contig in enumerate(pseudohaplotype_1_largest_contigs):
+        for busco in contig.busco_list:
             busco_to_color[busco] = colors[i % len(colors)]
 
-    # Collect all BUSCOs present anywhere in hap1.
-    all_hap1_buscos = {
-        busco
-        for busco, data in busco_correspondence.items()
-        if data.get("hap1")
-    }
+    # Collect all BUSCOs present anywhere in pseudohaplotype 1
+    all_pseudohaplotype_1_buscos = []
+    for contig in pseudohaplotypes[0].contig_list:
+        all_pseudohaplotype_1_buscos = all_pseudohaplotype_1_buscos + contig.busco_list
+    all_pseudohaplotype_1_buscos = set(all_pseudohaplotype_1_buscos)
 
-    # Pre-compute contigs to plot for each haplotype.
-    hap_contigs_all = {}
-    for i, hap in enumerate(pseudoassemblies):
-        hap_key = f"hap{i + 1}"
-        if hap_key == "hap1":
-            contigs = pseudoassembly_1_largest_contigs
-        else:
-            contigs = sorted(
-                {
-                    c
-                    for busco, entry in busco_correspondence.items()
-                    if hap_key in entry
-                    for c, _ in entry[hap_key]
-                },
-                key=lambda c: contig_dict[c],
-                reverse=True,
-            )
-        hap_contigs_all[hap_key] = contigs
+    # Find contigs from other haplotypes that share a BUSCO with haplotype 1's contigs
+    hap_contigs_all = {
+        "hap_1": pseudohaplotype_1_largest_contigs
+    }  # key is haplotype id, value is list of contigs which share a BUSCO with hap1
+    for i, haplotype in enumerate(pseudohaplotypes[1:], start=2):
+        haplotype_id = f"hap_{i}"
+        for contig in haplotype.contig_list:
+            if (
+                len(set(contig.busco_list).intersection(all_pseudohaplotype_1_buscos))
+                > 0
+            ):
+                if haplotype_id in hap_contigs_all:
+                    hap_contigs_all[haplotype_id].append(contig)
+                else:
+                    hap_contigs_all[haplotype_id] = [contig]
 
-    # Determine max number of contigs and max contig length.
+    # Determine max number of contigs and max contig length
     max_bars = max(len(contigs) for contigs in hap_contigs_all.values())
-    all_used_contigs = {c for contigs in hap_contigs_all.values() for c in contigs}
-    x_lim = (
-        (max(contig_dict[c] for c in all_used_contigs) / 1e6) * 1.1
-        if all_used_contigs
-        else 0
-    )
+    lengths = []
+    for contigs in hap_contigs_all.values():
+        for contig in contigs:
+            lengths.append(contig.length)
+    x_lim = max(lengths) / 1e6 * 1.1
 
-    # Plot each haplotype in its own subplot.
-    for i, hap in enumerate(pseudoassemblies):
+    for i, hap in enumerate(pseudohaplotypes):
         ax = axes[i]
-        hap_key = f"hap{i + 1}"
-        contigs = hap_contigs_all[hap_key]
-
+        hap_key = f"hap_{i + 1}"
+        contigs = hap_contigs_all[
+            hap_key
+        ]  # get the contigs of that specific haplotype, this is a list of Contig objects!
+        labels = []
         for j, contig in enumerate(contigs):
-            contig_length_mb = contig_dict[contig] / 1e6
+            contig_length_mb = contig.length / 1e6
             ax.barh(
                 j,
                 contig_length_mb,
@@ -108,60 +103,80 @@ def plot_pseudoassemblies_side_by_side(
                 edgecolor="black",
                 alpha=0.8,
                 height=0.8,
-            )
+            )  # draw bar for relevant contigs on relevant subplot
 
             # Plot BUSCO midpoints for this contig.
-            for busco in busco_dict.get(contig, []):
+            for busco in contig.busco_list:  # this retrieves the busco name as a string
                 if busco in busco_correspondence:
                     entries = busco_correspondence[busco].get(hap_key, [])
                     for contig_shared, midpoint in entries:
-                        if contig_shared == contig:
-                            # Determine line style
-                            if hap_key == "hap1":
+                        if contig_shared == contig.name:
+                            # Block to determine line style and colour depending on BUSCO status
+                            if hap_key == "hap_1":
+                                # list of exclusively hap1 busco lines
                                 exclusively_hap1 = all(
                                     not busco_correspondence[busco].get(other_hap, [])
                                     for other_hap in busco_correspondence[busco]
-                                    if other_hap != "hap1"
+                                    if other_hap != "hap_1"
                                 )
+
                                 if exclusively_hap1:
                                     ax.vlines(
                                         midpoint / 1e6,
                                         j - 0.4,
                                         j + 0.4,
                                         color="black",
-                                        linewidth=2,
-                                        linestyle="dashed",
+                                        linewidth=1.5,
+                                        linestyle="dotted",
                                     )
                                     continue
+
                             if busco in busco_to_color:
                                 color = busco_to_color[
                                     busco
-                                ]  # Color-coded by hap1 position.
-                            elif busco in all_hap1_buscos:
+                                ]  # Color-coded by hap1 position
+
+                            elif busco in all_pseudohaplotype_1_buscos:
                                 color = (
-                                    "grey"  # Exists in hap1 but not in major contigs.
+                                    "grey"  # Exists in hap1 but not in major contigs
                                 )
+
                             else:
-                                color = "black"  # Absent from hap1.
+                                color = "black"  # Absent from hap1
+
                             ax.vlines(
                                 midpoint / 1e6,
                                 j - 0.4,
                                 j + 0.4,
                                 color=color,
-                                linewidth=2,
+                                linewidth=1.5,
                             )
 
-        # Set labels and limits
-        labels = [
-            f"{hap_key}: {contigs[j]}" if j < len(contigs) else ""
-            for j in range(max_bars)
-        ]
+            labels.append(contig.name)
+
+        # Set title and limits onto graph - at the moment I've decided not to plot the contig names, despite recording them...
         ax.set_yticks(range(max_bars))
-        ax.set_yticklabels(labels)
         ax.set_xlabel("Position (Mb)")
-        ax.set_title(f"Pseudoassembly {i + 1}")
+        ax.set_title(f"Pseudohaplotype {i + 1}")
+        banner_y = 1.0
+        banner_height = 0.08
+
+        # Draw grey rectangle where the subtitle is going to live on
+        rect = Rectangle(
+            (0, banner_y),
+            width=1.0,
+            height=banner_height,
+            transform=ax.transAxes,
+            facecolor="lightgrey",
+            edgecolor="grey",
+            linewidth=0.8,
+            clip_on=False,  # this apparently allows drawing outside the plot area
+        )
+        ax.add_patch(rect)
+
         ax.xaxis.set_major_formatter(ScalarFormatter())
         ax.ticklabel_format(style="plain", axis="x", useOffset=False)
+        ax.xaxis.set_major_locator(plt.MaxNLocator(4))
         ax.set_xlim(0, x_lim)
         ax.set_ylim(-0.5, max_bars - 0.5)
 
@@ -171,7 +186,7 @@ def plot_pseudoassemblies_side_by_side(
             [0],
             [0],
             color="black",
-            linestyle="dashed",
+            linestyle="dotted",
             linewidth=2,
             label="Genes unique to Haplotype 1",
         ),
@@ -204,9 +219,10 @@ def plot_pseudoassemblies_side_by_side(
     )
 
     # Adjust layout to prevent overlapping subplots
-    plt.subplots_adjust(top=0.85, wspace=0.55)
+    plt.subplots_adjust(top=0.85, wspace=0.0, bottom=0.1)
 
     # Save the figure
-    plt.savefig(output_figure_name + ".png", bbox_inches="tight")
-    plt.savefig(output_figure_name + ".svg", bbox_inches="tight")
+    output_figure_name = Path(output_figure_name)
+    plt.savefig(output_figure_name.with_suffix(".png"), bbox_inches="tight")
+    plt.savefig(output_figure_name.with_suffix(".svg"), bbox_inches="tight")
     plt.close(fig)
