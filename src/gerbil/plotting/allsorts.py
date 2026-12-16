@@ -155,7 +155,7 @@ def plot_allsorts(
             labels.append(contig.name)
 
         # Set title and limits onto graph - at the moment I've decided not to plot the contig names, despite recording them...
-        ax.set_yticks(range(max_bars))
+        ax.set_yticks([])
         ax.set_xlabel("Position (Mb)")
         ax.set_title(f"Pseudohaplotype {i + 1}")
         banner_y = 1.0
