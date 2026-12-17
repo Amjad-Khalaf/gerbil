@@ -156,7 +156,7 @@ def plot_allsorts(
 
         # Set title and limits onto graph - at the moment I've decided not to plot the contig names, despite recording them...
         ax.set_yticks([])
-        ax.set_xlabel("Position (Mb)")
+        # ax.set_xlabel("Position (Mb)")
         ax.set_title(f"Pseudohaplotype {i + 1}")
         banner_y = 1.0
         banner_height = 0.08
@@ -220,6 +220,7 @@ def plot_allsorts(
 
     # Adjust layout to prevent overlapping subplots
     plt.subplots_adjust(top=0.85, wspace=0.0, bottom=0.1)
+    fig.supxlabel("Position (Mb)")
 
     # Save the figure
     output_figure_name = Path(output_figure_name)
