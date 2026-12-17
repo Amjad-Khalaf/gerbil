@@ -1,5 +1,7 @@
+matplotlib
+numpy
 
 [dev]
 pytest
 ruff
-matplotlib
+Pillow

@@ -1,0 +1,2 @@
+[console_scripts]
+gerbil = gerbil.cli:main
