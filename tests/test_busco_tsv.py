@@ -1,4 +1,5 @@
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -100,3 +101,38 @@ def test_busco_midpoint_inference():
     assert busco_midpoints["1795at6029"][0][0] == "CFRKOI010000015.1"
     assert busco_midpoints["1795at6029"][0][1] == pytest.approx(129413.0)
     assert isinstance(busco_midpoints["1795at6029"][0][1], float)
+
+
+def test_file_not_found(tmp_path, example_contig_dict):
+    """Check if missing file is handled correctly."""
+    file = tmp_path / "missing.tsv"
+
+    with pytest.raises(FileNotFoundError):
+        parse_busco_tsv(file, example_contig_dict)
+
+
+def test_path_is_directory(tmp_path, example_contig_dict):
+    """Check if path not leading to a file is handled correctly."""
+    with pytest.raises(ValueError):
+        parse_busco_tsv(tmp_path, example_contig_dict)
+
+
+def test_permission_error(tmp_path, example_contig_dict):
+    """Test whether lack of file permissions is handled correctly."""
+    file = tmp_path / "data.tsv"
+    file.write_text("1,2", encoding="utf-8")
+
+    with (
+        patch("builtins.open", side_effect=PermissionError),
+        pytest.raises(PermissionError),
+    ):
+        parse_busco_tsv(file, example_contig_dict)
+
+
+def test_invalid_utf8(tmp_path, example_contig_dict):
+    """Test whether invalid utf encoding is handled correctly."""
+    file = tmp_path / "invalid.tsv"
+    file.write_bytes(b"\xff\xfe\xfa")
+
+    with pytest.raises(ValueError, match="valid UTF-8"):
+        parse_busco_tsv(file, example_contig_dict)

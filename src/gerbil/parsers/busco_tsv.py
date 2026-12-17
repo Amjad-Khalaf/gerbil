@@ -34,24 +34,42 @@ def parse_busco_tsv(
     """parse busco tsv file to modify dictionary of contigs, retruns
     total number of busco genes and the busco midpoint dictionary (used for plotting)"""
 
+    path = Path(path)
+
     all_buscos = []  # list to keep track of the maximum busco number possible
     busco_midpoints: dict[str, (str, float)] = {}
-    with open(path, encoding="utf-8") as file:
-        for i, line in enumerate(file):
-            if not line.strip():
-                continue
-            if line.startswith("#"):
-                continue
-            if "Missing" in line:
-                continue
 
-            try:
-                busco, midpoint_tuple = _parse_tsv_line(line, contig_dict)
-                all_buscos.append(busco)
-                if busco in busco_midpoints:
-                    busco_midpoints[busco].append(midpoint_tuple)
-                else:
-                    busco_midpoints[busco] = [midpoint_tuple]
-            except ValueError as exc:
-                raise ValueError(f"{path}: line {i + 1}: {exc}") from exc
+    # check file path
+    if not path.exists():
+        raise FileNotFoundError(f"File not found: {path}. Please check the path.")
+
+    if not path.is_file():
+        raise ValueError(f"The path provided {path} is not a file.")
+
+    try:
+        with open(path, encoding="utf-8") as file:
+            for i, line in enumerate(file):
+                if not line.strip():
+                    continue
+                if line.startswith("#"):
+                    continue
+                if "Missing" in line:
+                    continue
+
+                try:
+                    busco, midpoint_tuple = _parse_tsv_line(line, contig_dict)
+                    all_buscos.append(busco)
+                    if busco in busco_midpoints:
+                        busco_midpoints[busco].append(midpoint_tuple)
+                    else:
+                        busco_midpoints[busco] = [midpoint_tuple]
+                except ValueError as exc:
+                    raise ValueError(f"{path}: line {i + 1}: {exc}") from exc
+
+    except PermissionError:
+        raise PermissionError(f"Permission denied: cannot read {path}") from None
+
+    except UnicodeDecodeError:
+        raise ValueError(f"File {path} is not valid UTF-8.") from None
+
     return len(set(all_buscos)), busco_midpoints
