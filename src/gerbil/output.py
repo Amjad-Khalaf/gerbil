@@ -1,6 +1,7 @@
 from collections import defaultdict
 from pathlib import Path
 
+from gerbil.contig import Contig
 from gerbil.pseudohaplotype import Pseudohaplotype
 
 
@@ -8,6 +9,7 @@ def write_summary_file(
     pseudohaplotypes: list[Pseudohaplotype],
     duplication_threshold: int,
     output_file_name: str | Path,
+    unassigned_contigs: list[Contig],
 ):
     """Write summary output file"""
 
@@ -28,7 +30,7 @@ def write_summary_file(
             output_file_name, "a+"
         ) as file:  # allow appending to existing file because of the --hungry parameter
             file.write(
-                f"Duplication threshold enforced: {duplication_threshold * 100}%\n"
+                f"Duplication threshold enforced: {duplication_threshold * 100:.1f}%\n"
             )
             file.write("-" * 40 + "\n")
 
@@ -48,6 +50,11 @@ def write_summary_file(
                     f"{contig.name}\n" for contig in pseudohaplotype.contig_list
                 )
                 file.write("-" * 40 + "\n")
+
+            file.write(f"Number of unassigned contigs: {len(unassigned_contigs)}\n")
+            unassigned_contig_names = [contig.name for contig in unassigned_contigs]
+            file.write(f"Unassigned contigs: {', '.join(unassigned_contig_names)}\n")
+            file.write("-" * 40 + "\n")
             file.write("-" * 40 + "\n\n")
     except PermissionError:
         raise PermissionError(

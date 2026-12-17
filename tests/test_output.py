@@ -100,6 +100,11 @@ def example_pseudohaplotypes(sorted_contig_list):
     return pseudohaplotypes
 
 
+@pytest.fixture
+def example_unassigned_contigs():
+    return [Contig("potato", 76, []), Contig("cucumber", 36, [])]
+
+
 def test_getting_sharing_counts(example_correspondence, expected_sharing_counts):
     """Check if the sharing table is generated correctly"""
 
@@ -107,11 +112,15 @@ def test_getting_sharing_counts(example_correspondence, expected_sharing_counts)
     assert example_sharing_counts == expected_sharing_counts
 
 
-def test_successful_summary_writing(tmp_path, example_pseudohaplotypes):
+def test_successful_summary_writing(
+    tmp_path, example_pseudohaplotypes, example_unassigned_contigs
+):
     """Test if the summary file is written successfully"""
 
     output_file = tmp_path / "output.txt"
-    write_summary_file(example_pseudohaplotypes, 0.2, output_file)
+    write_summary_file(
+        example_pseudohaplotypes, 0.2, output_file, example_unassigned_contigs
+    )
     assert output_file.is_file()
 
 
@@ -123,17 +132,26 @@ def test_successful_sharing_table_writing(tmp_path, example_correspondence):
     assert output_file.is_file()
 
 
-def test_permission_denied(tmp_path, example_pseudohaplotypes, example_correspondence):
+def test_permission_denied(
+    tmp_path,
+    example_pseudohaplotypes,
+    example_correspondence,
+    example_unassigned_contigs,
+):
     """Check if permission denied is rejected correctly."""
 
     output_file = tmp_path / "output.txt"
-    write_summary_file(example_pseudohaplotypes, 0.2, output_file)
+    write_summary_file(
+        example_pseudohaplotypes, 0.2, output_file, example_unassigned_contigs
+    )
 
     with (
         patch("builtins.open", side_effect=PermissionError),
         pytest.raises(PermissionError, match="Permission denied"),
     ):
-        write_summary_file(example_pseudohaplotypes, 0.2, output_file)
+        write_summary_file(
+            example_pseudohaplotypes, 0.2, output_file, example_unassigned_contigs
+        )
 
     with (
         patch("builtins.open", side_effect=PermissionError),

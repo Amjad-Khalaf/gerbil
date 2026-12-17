@@ -81,7 +81,7 @@ def main():
     sorted_contig_list = sort_contigs(remove_buscoless_contigs(contig_list))
 
     if args.duplication_threshold is not None:
-        pseudohaplotypes, _ = bin_greedily(
+        pseudohaplotypes, unassigned_contigs = bin_greedily(
             contig_list=sorted_contig_list,
             ploidy=args.haplotype_number,
             duplication_threshold=args.duplication_threshold,
@@ -95,6 +95,7 @@ def main():
             pseudohaplotypes,
             args.duplication_threshold,
             f"{args.output_file_prefix}_summary.txt",
+            unassigned_contigs,
         )
         write_sharing_table(
             busco_correspondence, f"{args.output_file_prefix}_busco_sharing.txt"
@@ -143,7 +144,7 @@ def main():
     if args.hungry:
         results_dict = {}
         for i in np.arange(0.1, 1.1, 0.1):
-            pseudohaplotypes, _ = bin_greedily(
+            pseudohaplotypes, unassigned_contigs = bin_greedily(
                 contig_list=sorted_contig_list,
                 ploidy=args.haplotype_number,
                 duplication_threshold=i,
@@ -154,7 +155,10 @@ def main():
                 generate_busco_correspondence(pseudohaplotypes, busco_midpoints)
             )
             write_summary_file(
-                pseudohaplotypes, i, f"{args.output_file_prefix}_summary.txt"
+                pseudohaplotypes,
+                i,
+                f"{args.output_file_prefix}_summary.txt",
+                unassigned_contigs,
             )
 
             results_dict[i] = pseudohaplotypes
