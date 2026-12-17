@@ -1,4 +1,5 @@
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -76,3 +77,38 @@ def test_fai_invalid_record(tmp_path):
 
     with pytest.raises(ValueError, match="line 3"):
         parse_fai(path)
+
+
+def test_file_not_found(tmp_path):
+    """Check if missing file is handled correctly."""
+    file = tmp_path / "missing.tsv"
+
+    with pytest.raises(FileNotFoundError):
+        parse_fai(file)
+
+
+def test_path_is_directory(tmp_path):
+    """Check if path not leading to a file is handled correctly."""
+    with pytest.raises(ValueError):
+        parse_fai(tmp_path)
+
+
+def test_permission_error(tmp_path):
+    """Test whether lack of file permissions is handled correctly."""
+    file = tmp_path / "data.tsv"
+    file.write_text("1,2", encoding="utf-8")
+
+    with (
+        patch("builtins.open", side_effect=PermissionError),
+        pytest.raises(PermissionError),
+    ):
+        parse_fai(file)
+
+
+def test_invalid_utf8(tmp_path):
+    """Test whether invalid utf encoding is handled correctly."""
+    file = tmp_path / "invalid.tsv"
+    file.write_bytes(b"\xff\xfe\xfa")
+
+    with pytest.raises(ValueError, match="valid UTF-8"):
+        parse_fai(file)
