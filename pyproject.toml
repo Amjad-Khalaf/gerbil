@@ -4,16 +4,25 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gerbil"
+authors = [
+    { name: "Amjad Khalaf" },
+]
 version = "2.0.0"
 description = "Binning a genome into haplotypes based on BUSCO genes"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">3.10"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "matplotlib",
+    "numpy",
+]
 
 [project.optional-dependencies]
 dev = [
     "pytest",
     "ruff",
+    "Pillow",
 ]
 
 [tool.setuptools.packages.find]
@@ -26,3 +35,6 @@ pythonpath = ["src"]
 [tool.ruff]
 line-length = 88
 target-version = "py310"
+
+[project.scripts]
+gerbil = "gerbil.cli:main"
