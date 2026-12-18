@@ -236,7 +236,6 @@ If you run `--hungry`, only one kind of plot will be generated: `gerbil_hungry` 
 
 <br/>
 
-
 ## Software architecture
 
 ### Package structure
@@ -372,7 +371,7 @@ ruff format src tests
 ruff check src tests
 ```
 
-Automated testing and code quality checks are performed using GitHub Actions.
+Automated testing and code quality checks are performed using GitHub Actions. Example data is provided in `tests/fixtures`.
 
 ## Built with
 
