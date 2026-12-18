@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use gerbil, please cite the associated publication."
+title: "gerbil"
+type: software
+authors:
+  - family-names: "Khalaf"
+    given-names: "Amjad"
+repository-code: "https://github.com/Amjad-Khalaf/gerbil"
+
+preferred-citation:
+  type: article
+  title: "Forty new genomes shed light on sexual reproduction and the origin of tetraploidy in Microsporidia"
+  authors:
+    - family-names: "Khalaf"
+      given-names: "Amjad"
+    - family-names: "Zhou"
+      given-names: "Chenxi "
+    - family-names: "Weber"
+      given-names: "Claudia C."
+    - family-names: "Vancaester"
+      given-names: "Emmelien"
+    - family-names: "Sims"
+      given-names: "Ying"
+    - family-names: "Makunin"
+      given-names: "Alex"
+    - family-names: "Mathers"
+      given-names: "Thomas C."
+    - family-names: "Absolon"
+      given-names: "Dominic E."
+    - family-names: "Wood"
+      given-names: "Jonathan M. D."
+    - family-names: "McCarthy"
+      given-names: "Shane A."
+    - family-names: "Jaron"
+      given-names: "Kamil S."
+    - family-names: "Blaxter"
+      given-names: "Mark"
+    - family-names: "Lawniczak"
+      given-names: "Mara K. N."
+  journal: "PLOS Biology"
+  volume: 23
+  issue: 10
+  article-number: "e3003446"
+  year: 2025
+  doi: "10.1371/journal.pbio.3003446"
