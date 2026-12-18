@@ -1,0 +1,27 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Packaging and distribution
+*.egg-info/
+build/
+dist/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+
+# Linting
+.ruff_cache/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary development files
+/debug.py
