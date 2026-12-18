@@ -132,13 +132,13 @@ options:
 If you have a specific duplication threshold you want to inforce, you can run gerbil as follows:
 
 ```bash
-gerbil --index_file $ASSEMBLY.FASTA.FAI --busco_tsv $ASSEMBLY.BUSCO_FULL_TABLE.TSV --duplication_threshold $THRESHOLD
+gerbil --index_file $ASSEMBLY.FASTA.FAI --busco_tsv $ASSEMBLY.BUSCO_FULL_TABLE.TSV --duplication_threshold $THRESHOLD --haplotype_number $PLOIDY
 ```
 
 If you are not sure what threshold to run, the simplest and most recommended approach is to use the parameter `--hungry`:
 
 ```bash
-gerbil --index_file $ASSEMBLY.FASTA.FAI --busco_tsv $ASSEMBLY.BUSCO_FULL_TABLE.TSV --hungry
+gerbil --index_file $ASSEMBLY.FASTA.FAI --busco_tsv $ASSEMBLY.BUSCO_FULL_TABLE.TSV --haplotype_number $PLOIDY --hungry
 ```
 
 </div>
