@@ -344,6 +344,10 @@ flowchart TD
 I just love the little guys, that's all. I wrote this tool in a very rodent-obsessed time of my life. I'm sure I could try to come up with some acronym like GE(nome)rBI(nning)l -- but why would I do that?
 
 
+https://github.com/user-attachments/assets/45b644d5-f134-4e72-aaea-b7aa98f53098
+
+
+
 ## Development
 
 Install gerbil with development dependencies:
