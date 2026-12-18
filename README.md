@@ -11,8 +11,12 @@
 <p align="center">
     <img src="https://img.shields.io/badge/version-2.0.0-blue">
     <img src="https://img.shields.io/badge/python-3.10%2B-blue">
-    <img src="https://github.com/Amjad-Khalaf/HyraxDotPlot/actions/workflows/ci.yml/badge.svg">
     <img src="https://img.shields.io/badge/License-MIT-green.svg" alt = "MIT License">
+</p>
+
+<p align="center">
+    <img src="https://github.com/Amjad-Khalaf/gerbil/actions/workflows/ci.yml/badge.svg">
+    <img src="https://github.com/Amjad-Khalaf/gerbil/actions/workflows/release.yml/badge.svg">
 </p>
 
 <div align="justify">
@@ -335,6 +339,11 @@ flowchart TD
     style L fill:#DCFCE7,stroke:#16A34A,color:#14532D
     style M fill:#DCFCE7,stroke:#16A34A,color:#14532D
 ```
+
+## Why gerbils?
+
+I just love the little guys, that's all. I wrote this tool in a very rodent-obsessed time of my life.
+
 
 ## Development
 
