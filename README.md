@@ -341,7 +341,7 @@ flowchart TD
 
 ## Why gerbils?
 
-I just love the little guys, that's all. I wrote this tool in a very rodent-obsessed time of my life.
+I just love the little guys, that's all. I wrote this tool in a very rodent-obsessed time of my life. I'm sure I could try to come up with some acronym like GE(nome)rBI(nning)l -- but why would I do that?
 
 
 ## Development
